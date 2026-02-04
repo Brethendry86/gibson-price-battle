@@ -147,8 +147,20 @@
         
         @media (max-width: 768px) {
             .battle-arena {
-                grid-template-columns: 1fr;
-                gap: 20px;
+                gap: 15px;
+            }
+            
+            .guitar-card {
+                padding: 15px;
+            }
+            
+            .guitar-image {
+                height: 250px;
+            }
+            
+            .guitar-name {
+                font-size: 0.9rem;
+                min-height: 60px;
             }
         }
         
@@ -156,10 +168,17 @@
             background: white;
             border: 3px solid var(--border);
             padding: 30px;
-            cursor: pointer;
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .guitar-clickable {
+            cursor: pointer;
+        }
+        
+        .guitar-card:hover .guitar-clickable {
+            opacity: 0.95;
         }
         
         .guitar-card:hover {
@@ -233,10 +252,12 @@
             letter-spacing: 1px;
             opacity: 0;
             transition: all 0.3s;
+            pointer-events: none;
         }
         
         .buy-link.show {
             opacity: 1;
+            pointer-events: auto;
         }
         
         .buy-link:hover {
@@ -292,9 +313,10 @@
         
         @media (max-width: 768px) {
             .vs-divider {
-                top: 280px;
-                font-size: 2rem;
-                padding: 15px 20px;
+                top: auto;
+                bottom: -50px;
+                font-size: 1.5rem;
+                padding: 10px 15px;
             }
         }
         
@@ -304,6 +326,7 @@
             justify-content: center;
             flex-wrap: wrap;
             animation: fadeIn 1s ease-out 0.9s backwards;
+            position: relative;
         }
         
         .btn {
@@ -483,7 +506,6 @@
         </div>
         
         <div class="button-group">
-            <button class="btn" onclick="resetGame()">Reset Game</button>
             <button class="btn btn-primary" id="nextBtn" onclick="nextRound()" style="display: none;">Next Round</button>
         </div>
     </div>
@@ -605,7 +627,7 @@
         let totalGuesses = 0;
         let roundInProgress = false;
         let roundsCompleted = 0;
-        const MAX_ROUNDS = 10;
+        const MAX_ROUNDS = 6;
         
         function getRandomGuitar(exclude = null) {
             let available = guitars.filter(g => g !== exclude && !currentGuitars.includes(g));
@@ -624,14 +646,21 @@
             currentGuitars.forEach((guitar, index) => {
                 const card = document.createElement('div');
                 card.className = 'guitar-card';
+                card.setAttribute('data-index', index);
                 card.innerHTML = `
                     <div class="result-badge" id="badge-${index}"></div>
-                    <img src="${guitar.image}" alt="${guitar.name}" class="guitar-image">
-                    <div class="guitar-name">${guitar.name}</div>
+                    <div class="guitar-clickable" data-index="${index}">
+                        <img src="${guitar.image}" alt="${guitar.name}" class="guitar-image">
+                        <div class="guitar-name">${guitar.name}</div>
+                    </div>
                     <div class="price-reveal" id="price-${index}"></div>
                     <a href="${guitar.link}" target="_blank" class="buy-link" id="link-${index}">View on Gibson.com</a>
                 `;
-                card.onclick = () => makeGuess(index);
+                
+                // Add click handler only to the clickable area
+                const clickableArea = card.querySelector('.guitar-clickable');
+                clickableArea.onclick = () => makeGuess(index);
+                
                 arena.appendChild(card);
             });
             
@@ -662,7 +691,9 @@
             
             // Disable cards
             const cards = document.querySelectorAll('.guitar-card');
+            const clickables = document.querySelectorAll('.guitar-clickable');
             cards.forEach(card => card.classList.add('disabled'));
+            clickables.forEach(clickable => clickable.style.pointerEvents = 'none');
             
             // Show results
             cards[chosenIndex].classList.add(isCorrect ? 'correct' : 'incorrect');
