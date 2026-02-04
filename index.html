@@ -93,6 +93,26 @@
             animation: fadeIn 1s ease-out 0.3s backwards;
         }
         
+        @media (max-width: 768px) {
+            .stats-board {
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .stat-label {
+                font-size: 0.7rem;
+                margin-bottom: 5px;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+            }
+        }
+        
         .stat-card {
             background: white;
             border: 2px solid var(--border);
@@ -137,6 +157,19 @@
             animation: fadeIn 1s ease-out 0.5s backwards;
         }
         
+        @media (max-width: 768px) {
+            header {
+                margin-bottom: 20px;
+                padding: 20px 15px;
+            }
+            
+            .instruction {
+                padding: 12px;
+                margin-bottom: 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
         .battle-arena {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -147,20 +180,34 @@
         
         @media (max-width: 768px) {
             .battle-arena {
-                gap: 15px;
+                grid-template-columns: 1fr;
+                gap: 10px;
             }
             
             .guitar-card {
-                padding: 15px;
+                padding: 10px;
             }
             
             .guitar-image {
-                height: 250px;
+                height: 180px;
+                padding: 10px;
             }
             
             .guitar-name {
-                font-size: 0.9rem;
-                min-height: 60px;
+                font-size: 0.85rem;
+                min-height: 45px;
+                margin-bottom: 8px;
+            }
+            
+            .price-reveal {
+                font-size: 1.3rem;
+                margin-top: 5px;
+            }
+            
+            .buy-link {
+                padding: 8px 15px;
+                font-size: 0.75rem;
+                margin-top: 8px;
             }
         }
         
@@ -313,10 +360,9 @@
         
         @media (max-width: 768px) {
             .vs-divider {
-                top: auto;
-                bottom: -50px;
-                font-size: 1.5rem;
-                padding: 10px 15px;
+                top: 50%;
+                font-size: 1.2rem;
+                padding: 8px 12px;
             }
         }
         
