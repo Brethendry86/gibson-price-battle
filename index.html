@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gibson Price Battle 💰</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-gold: #b8941e;
+            --cream: #faf9f6;
+            --dark: #1a1a1a;
+            --green: #2d6a4f;
+            --red: #c1121f;
+            --border: #e8e3d8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: linear-gradient(135deg, #faf9f6 0%, #f5f3ed 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212, 175, 55, 0.03) 2px, rgba(212, 175, 55, 0.03) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: white;
+            border: 2px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+        
+        .gold-text {
+            color: var(--gold);
+            text-shadow: 1px 1px 2px rgba(212, 175, 55, 0.3);
+        }
+        
+        .subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: #666;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        
+        .stats-board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.3s backwards;
+        }
+        
+        .stat-card {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        
+        .instruction {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+        
+        .battle-arena {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+            animation: fadeIn 1s ease-out 0.7s backwards;
+        }
+        
+        @media (max-width: 768px) {
+            .battle-arena {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+        
+        .guitar-card {
+            background: white;
+            border: 3px solid var(--border);
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .guitar-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold);
+            box-shadow: 0 12px 40px rgba(212, 175, 55, 0.2);
+        }
+        
+        .guitar-card.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        .guitar-card.correct {
+            border-color: var(--green);
+            animation: correctPulse 0.6s ease-out;
+        }
+        
+        .guitar-card.incorrect {
+            border-color: var(--red);
+            animation: shake 0.5s ease-out;
+        }
+        
+        .guitar-image {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            background: #fafafa;
+            padding: 20px;
+        }
+        
+        .guitar-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            text-align: center;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+            min-height: 80px;
+        }
+        
+        .price-reveal {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            text-align: center;
+            color: var(--gold);
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.5s;
+            margin-top: 10px;
+        }
+        
+        .price-reveal.show {
+            opacity: 1;
+        }
+        
+        .buy-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--dark);
+            color: white;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .buy-link.show {
+            opacity: 1;
+        }
+        
+        .buy-link:hover {
+            background: var(--gold);
+            color: var(--dark);
+        }
+        
+        .result-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        .result-badge.show {
+            opacity: 1;
+        }
+        
+        .result-badge.correct {
+            background: var(--green);
+            color: white;
+        }
+        
+        .result-badge.incorrect {
+            background: var(--red);
+            color: white;
+        }
+        
+        .vs-divider {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            z-index: 10;
+            pointer-events: none;
+            background: white;
+            padding: 20px 30px;
+            border: 2px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            font-weight: 900;
+        }
+        
+        @media (max-width: 768px) {
+            .vs-divider {
+                top: 280px;
+                font-size: 2rem;
+                padding: 15px 20px;
+            }
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.9s backwards;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 2px solid var(--dark);
+            background: white;
+            color: var(--dark);
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: var(--dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--dark-gold) 100%);
+            border: 2px solid var(--gold);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--dark-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: translateY(-8px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.03); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .results-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .results-modal.show {
+            display: flex;
+        }
+        
+        .results-box {
+            background: white;
+            border: 4px solid var(--gold);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .results-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+        
+        .results-image {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            margin: 20px auto;
+            border: 3px solid var(--border);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+        
+        .results-rank {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 20px 0;
+        }
+        
+        .results-accuracy {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin: 20px 0;
+        }
+        
+        .results-message {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: #666;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="gold-text">GIBSON</span> PRICE BATTLE</h1>
+            <p class="subtitle">Which One Costs More?</p>
+        </header>
+        
+        <div class="stats-board">
+            <div class="stat-card">
+                <div class="stat-label">Correct</div>
+                <div class="stat-value" id="correct">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Guesses</div>
+                <div class="stat-value" id="total">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value" id="accuracy">0%</div>
+            </div>
+        </div>
+        
+        <div class="instruction" id="instruction">
+            Click on the guitar you think costs MORE
+        </div>
+        
+        <div style="position: relative;">
+            <div class="battle-arena" id="arena">
+                <!-- Guitar cards will be inserted here -->
+            </div>
+            <div class="vs-divider">VS</div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn" onclick="resetGame()">Reset Game</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextRound()" style="display: none;">Next Round</button>
+        </div>
+    </div>
+    
+    <!-- Results Modal -->
+    <div class="results-modal" id="resultsModal">
+        <div class="results-box">
+            <h2 class="results-title">Game Complete!</h2>
+            <img id="resultsImage" class="results-image" src="" alt="Result">
+            <div class="results-rank" id="resultsRank"></div>
+            <div class="results-accuracy" id="resultsAccuracy"></div>
+            <p class="results-message" id="resultsMessage"></p>
+            <button class="btn btn-primary" onclick="closeResults()" style="margin-top: 20px;">Play Again</button>
+        </div>
+    </div>
+    
+    <script>
+        const guitars = [
+    {
+        "name": "Gibson Custom Back to the Future \"1955\" ES-345 Collector's Edition, Light Age...",
+        "image": "https://www.gibson.com/cdn/shop/files/55ES345BTTFMLGH1_3_Front.png?v=1759440987",
+        "price": 19999,
+        "link": "https://www.gibson.com/products/gibson-custom-back-to-the-future-1955-es-345-light-aged-60s-cherry"
+    },
+    {
+        "name": "Gibson Custom 1964 Trini Lopez Standard Reissue, Ultra Light Aged, Sparkling ...",
+        "image": "https://www.gibson.com/cdn/shop/files/64ESTLULSBNH1_150385_3_Front.png?v=1757600400",
+        "price": 7999,
+        "link": "https://www.gibson.com/products/gibson-custom-1964-trini-lopez-standard-reissue-ultra-light-aged-sparkling-burgundy"
+    },
+    {
+        "name": "Gibson Custom 1960 Les Paul Standard Reissue, Heavy Aged, Iced Tea Burst",
+        "image": "https://www.gibson.com/cdn/shop/files/LPR60HAITNH1_05209_3_Front.png?v=1757710204",
+        "price": 9199,
+        "link": "https://www.gibson.com/products/gibson-custom-1960-les-paul-standard-reissue-heavy-aged-iced-tea-burst"
+    },
+    {
+        "name": "Gibson Custom 1954 Les Paul Custom Reissue, Moss Mist",
+        "image": "https://www.gibson.com/cdn/shop/files/LPB54PSL000000279_45231_3_Front.png?v=1756406984",
+        "price": 7499,
+        "link": "https://www.gibson.com/products/54-les-paul-custom-staple-pup-moss-mist-vos-nh"
+    },
+    {
+        "name": "Gibson Custom 1958 Mahogany Explorer Reissue, VOS, Antique Natural",
+        "image": "https://www.gibson.com/cdn/shop/files/58MEXPANVOGH1_MAHEX-EXP-02_3_Front.png?v=1758303971",
+        "price": 5499,
+        "link": "https://www.gibson.com/products/gibson-custom-1958-mahogany-explorer-reissue-antique-natural"
+    },
+    {
+        "name": "Gibson Firebird Platypus, British Racing Green, Exclusive",
+        "image": "https://www.gibson.com/cdn/shop/files/DSFRP25BGCH3_219950115_3_Front.png?v=1761576739",
+        "price": 2499,
+        "link": "https://www.gibson.com/products/gibson-firebird-platypus-british-racing-green"
+    },
+    {
+        "name": "Gibson Custom 1957 Les Paul Standard Reissue, VOS, Copper Iridescent",
+        "image": "https://www.gibson.com/cdn/shop/files/LPR57PSL22870_751552_3_Front.png?v=1761759255",
+        "price": 5799,
+        "link": "https://www.gibson.com/products/gibson-custom-1957-les-paul-standard-reissue-vos-copper-iridescent"
+    },
+    {
+        "name": "Gibson Custom 1956 Les Paul Standard Reissue with Bigsby, VOS, All Double Gold",
+        "image": "https://www.gibson.com/cdn/shop/files/LPR56PSL22877_65469_3_Front.png?v=1761764739",
+        "price": 7599,
+        "link": "https://www.gibson.com/products/gibson-custom-1956-les-paul-standard-reissue-with-bigsby-double-gold"
+    },
+    {
+        "name": "Gibson Custom 1963 Les Paul SG Custom Reissue, VOS, Copper Iridescent",
+        "image": "https://www.gibson.com/cdn/shop/files/SGC63PSL22869_505333_3_Front.png?v=1761759330",
+        "price": 7799,
+        "link": "https://www.gibson.com/products/gibson-custom-1963-les-paul-sg-custom-copper-iridescent-vos"
+    },
+    {
+        "name": "Gibson ES-335, Satin Smokehouse",
+        "image": "https://www.gibson.com/cdn/shop/files/ES35S00EKNH1_3_Front.png?v=1757704870",
+        "price": 2999,
+        "link": "https://www.gibson.com/products/gibson-es-335-satin-smokehouse"
+    },
+    {
+        "name": "Gibson Custom Explorer Custom Figured Top, VOS, Cobra Burst",
+        "image": "https://www.gibson.com/cdn/shop/files/DSMXPSL000000485_3_Front.png?v=1756222353",
+        "price": 7699,
+        "link": "https://www.gibson.com/products/gibson-custom-select-explorer-custom-figured-top-cobra-bur"
+    },
+    {
+        "name": "Gibson Custom 1959 ES-335 Reissue, Ultra Heavy Aged, Vintage Burst",
+        "image": "https://www.gibson.com/cdn/shop/files/59ES335UHVBNH1_A950126__3_Front.png?v=1758213417",
+        "price": 9999,
+        "link": "https://www.gibson.com/products/gibson-custom-1959-es-335-reissue-ultra-heavy-aged-vintage-burst"
+    },
+    {
+        "name": "Gibson Custom 1960 Les Paul Junior Reissue, Ultra Heavy Aged, TV Yellow",
+        "image": "https://www.gibson.com/cdn/shop/files/LPJRDC60UHTVNH1_05396_3_Front.png?v=1758206852",
+        "price": 7999,
+        "link": "https://www.gibson.com/products/gibson-custom-1960-les-paul-junior-reissue-ultra-heavy-aged-tv-yellow"
+    },
+    {
+        "name": "Gibson Custom 1957 Les Paul Junior Reissue, Heavy Aged, Vintage Sunburst",
+        "image": "https://www.gibson.com/cdn/shop/files/LPJRSC57HAVSNH1_751038_3_Front.png?v=1758224999",
+        "price": 6499,
+        "link": "https://www.gibson.com/products/gibson-custom-1957-les-paul-junior-single-cut-reissue-heavy-aged-vintage-sunburst"
+    },
+    {
+        "name": "Gibson ES-330, Watermelon, Exclusive",
+        "image": "https://www.gibson.com/cdn/shop/files/ES3025WMNH3_2_Front.png?v=1756318267",
+        "price": 3499,
+        "link": "https://www.gibson.com/products/es-330"
+    },
+    {
+        "name": "Gibson SG Special, Dark Walnut, Exclusive",
+        "image": "https://www.gibson.com/cdn/shop/files/SGSP257WCH3_2_Front.webp?v=1752154954",
+        "price": 1599,
+        "link": "https://www.gibson.com/products/gibson-sg-special-dark-walnut-exclusive"
+    }
+];
+        
+        let currentGuitars = [];
+        let correctGuesses = 0;
+        let totalGuesses = 0;
+        let roundInProgress = false;
+        let roundsCompleted = 0;
+        const MAX_ROUNDS = 10;
+        
+        function getRandomGuitar(exclude = null) {
+            let available = guitars.filter(g => g !== exclude && !currentGuitars.includes(g));
+            if (available.length === 0) available = guitars.filter(g => g !== exclude);
+            return available[Math.floor(Math.random() * available.length)];
+        }
+        
+        function formatPrice(price) {
+            return '$' + price.toLocaleString();
+        }
+        
+        function renderGuitars() {
+            const arena = document.getElementById('arena');
+            arena.innerHTML = '';
+            
+            currentGuitars.forEach((guitar, index) => {
+                const card = document.createElement('div');
+                card.className = 'guitar-card';
+                card.innerHTML = `
+                    <div class="result-badge" id="badge-${index}"></div>
+                    <img src="${guitar.image}" alt="${guitar.name}" class="guitar-image">
+                    <div class="guitar-name">${guitar.name}</div>
+                    <div class="price-reveal" id="price-${index}"></div>
+                    <a href="${guitar.link}" target="_blank" class="buy-link" id="link-${index}">View on Gibson.com</a>
+                `;
+                card.onclick = () => makeGuess(index);
+                arena.appendChild(card);
+            });
+            
+            document.getElementById('instruction').textContent = 'Click on the guitar you think costs MORE';
+            document.getElementById('nextBtn').style.display = 'none';
+            roundInProgress = false;
+        }
+        
+        function makeGuess(chosenIndex) {
+            if (roundInProgress) return;
+            roundInProgress = true;
+            
+            const otherIndex = chosenIndex === 0 ? 1 : 0;
+            const chosenGuitar = currentGuitars[chosenIndex];
+            const otherGuitar = currentGuitars[otherIndex];
+            
+            const isCorrect = chosenGuitar.price >= otherGuitar.price;
+            
+            // Update stats
+            totalGuesses++;
+            roundsCompleted++;
+            if (isCorrect) correctGuesses++;
+            
+            document.getElementById('correct').textContent = correctGuesses;
+            document.getElementById('total').textContent = totalGuesses;
+            const accuracy = Math.round((correctGuesses / totalGuesses) * 100);
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            // Disable cards
+            const cards = document.querySelectorAll('.guitar-card');
+            cards.forEach(card => card.classList.add('disabled'));
+            
+            // Show results
+            cards[chosenIndex].classList.add(isCorrect ? 'correct' : 'incorrect');
+            cards[otherIndex].classList.add(isCorrect ? 'incorrect' : 'correct');
+            
+            // Show prices and links
+            document.getElementById(`price-${chosenIndex}`).textContent = formatPrice(chosenGuitar.price);
+            document.getElementById(`price-${otherIndex}`).textContent = formatPrice(otherGuitar.price);
+            document.getElementById(`price-${chosenIndex}`).classList.add('show');
+            document.getElementById(`price-${otherIndex}`).classList.add('show');
+            document.getElementById(`link-${chosenIndex}`).classList.add('show');
+            document.getElementById(`link-${otherIndex}`).classList.add('show');
+            
+            // Show badges
+            const chosenBadge = document.getElementById(`badge-${chosenIndex}`);
+            const otherBadge = document.getElementById(`badge-${otherIndex}`);
+            
+            if (isCorrect) {
+                chosenBadge.textContent = '✓ Correct';
+                chosenBadge.className = 'result-badge correct show';
+                otherBadge.textContent = 'Lower Price';
+                otherBadge.className = 'result-badge incorrect show';
+            } else {
+                chosenBadge.textContent = '✗ Wrong';
+                chosenBadge.className = 'result-badge incorrect show';
+                otherBadge.textContent = 'Higher Price';
+                otherBadge.className = 'result-badge correct show';
+            }
+            
+            // Update instruction
+            const priceDiff = Math.abs(chosenGuitar.price - otherGuitar.price);
+            document.getElementById('instruction').textContent = 
+                isCorrect 
+                ? `Correct! Price difference: ${formatPrice(priceDiff)}` 
+                : `Wrong! The other guitar costs ${formatPrice(priceDiff)} more`;
+            
+            // Check if game is complete
+            if (roundsCompleted >= MAX_ROUNDS) {
+                setTimeout(() => showResults(), 2000);
+            } else {
+                // Show next button
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }
+        }
+        
+        function nextRound() {
+            currentGuitars = [
+                getRandomGuitar(),
+                getRandomGuitar()
+            ];
+            // Ensure different guitars
+            while (currentGuitars[0] === currentGuitars[1]) {
+                currentGuitars[1] = getRandomGuitar();
+            }
+            renderGuitars();
+        }
+        
+        function showResults() {
+            const accuracy = Math.round((correctGuesses / totalGuesses) * 100);
+            let rank, image, message;
+            
+            if (accuracy <= 20) {
+                rank = "Novice";
+                image = "https://upload.wikimedia.org/wikipedia/commons/3/39/Florence_Foster_Jenkins.jpg";
+                message = "Everyone starts somewhere! Keep practicing and you'll develop an expert's eye for guitar values.";
+            } else if (accuracy <= 60) {
+                rank = "Intermediate Luthier";
+                image = "https://www.musicinstrumentnews.co.uk/wp-content/uploads/2022/05/Fender-Andrew-Hicks.jpg";
+                message = "Not bad! You're developing a solid understanding of Gibson's pricing. Keep honing those skills!";
+            } else {
+                rank = "Joe Bonamassa-Level Master";
+                image = "https://www.martinguitar.com/dw/image/v2/BGJT_PRD/on/demandware.static/-/Library-Sites-MartinSharedLibrary/default/dw73c90d1a/images/players/joe-bonamassa/Joe-Bonamassa-Bio-Pic.jpg";
+                message = "Outstanding! You have an expert's eye for guitar values. Your knowledge is truly impressive!";
+            }
+            
+            document.getElementById('resultsRank').textContent = rank;
+            document.getElementById('resultsAccuracy').textContent = accuracy + '%';
+            document.getElementById('resultsImage').src = image;
+            document.getElementById('resultsMessage').textContent = message;
+            document.getElementById('resultsModal').classList.add('show');
+        }
+        
+        function closeResults() {
+            document.getElementById('resultsModal').classList.remove('show');
+            resetGame();
+        }
+        
+        function resetGame() {
+            correctGuesses = 0;
+            totalGuesses = 0;
+            roundsCompleted = 0;
+            document.getElementById('correct').textContent = '0';
+            document.getElementById('total').textContent = '0';
+            document.getElementById('accuracy').textContent = '0%';
+            initGame();
+        }
+        
+        function initGame() {
+            currentGuitars = [
+                getRandomGuitar(),
+                getRandomGuitar()
+            ];
+            // Ensure different guitars
+            while (currentGuitars[0] === currentGuitars[1]) {
+                currentGuitars[1] = getRandomGuitar();
+            }
+            renderGuitars();
+        }
+        
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
